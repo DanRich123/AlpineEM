@@ -122,5 +122,5 @@ Full attribution is in [`LICENSE.txt`](./LICENSE.txt).
 
 ## License
 
-MIT License — © 2025–2026 The Regents of the University of Colorado, a body corporate; © 2025–2026 Daniel Richardson. See [`LICENSE.txt`](./LICENSE.txt) for full terms.
+MIT License — © 2025–2026 The Regents of the University of Colorado, a body corporate; © 2025–2027 Daniel Richardson. See [`LICENSE.txt`](./LICENSE.txt) for full terms.
 
