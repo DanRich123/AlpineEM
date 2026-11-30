@@ -92,7 +92,6 @@ There are also two bash scripts for building ngspice, if the user has not alread
 - **Adaptive far-field time-domain calculations** do not parallelize efficiently via OpenMP or OpenACC due to atomics; a fully parallel version would be RAM-intensive, though. A future release will include a broadband-angle-at-select-frequencies option; this is expected to parallelize well with no issues.
 - **Non-TEM mode generation** for lumped or wave ports (not free space) requires a 2D Helmholtz-equation solver, which does not yet exist, along with modifications to the main code to support dispersive port behavior.
 - **Non-LTI (narrow-band/CW) desirable source excitation** is not currently an option for the internal sources but is planned. However, this can be done now by using a source generated in SPICE - see the example folder [`./examples/radiating_dipole_antenna_w_SPICE_source`](./examples/radiating_dipole_antenna_w_SPICE_source) for more details.
-- **Pure-Python trial version** is incomplete and not well tested — this is primarily for teaching purposes.
 
 See [`ROADMAP.md`](./ROADMAP.md) for the full list of planned additions, including further source types, a Helmholtz solver, and dispersive lumped-port coefficients.
 
