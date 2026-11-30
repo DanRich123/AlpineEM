@@ -2,7 +2,7 @@
 
 **An FDTD–SPICE electromagnetic simulation suite**, coupling a full-wave 3D Finite-Difference Time-Domain (FDTD) solver with SPICE circuit co-simulation via ngspice. Built for a wide variety of electromagnetics problems.
 
-Developed by Dr. Daniel Richardson at the Center for National Security Initiatives (NSI), University of Colorado Boulder and as an independent researcher. It is intended for academic and workforce development purposes.
+Originally developed by Dr. Daniel Richardson at the Center for National Security Initiatives (NSI), University of Colorado Boulder. It is updated and maintained by Dr. Richardson as an independent researcher. It is intended for academic and workforce development purposes.
 
 > **Status:** Active development. APIs, file formats, and folder structure may still change — see [`ROADMAP.md`](./ROADMAP.md) for the current roadmap.
 
