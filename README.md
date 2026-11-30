@@ -22,7 +22,6 @@ Originally developed by Dr. Daniel Richardson at the Center for National Securit
 - **Optimization examples** — adjoint (gradient-based) and genetic-algorithm workflows (scripts available w/ specific examples forthcoming)
 - **Paraview integration** — geometry visualization, including a ready-to-import macro
 - **Slurm submission scripts** — for HPC/cluster runs, especially useful for OpenMP/OpenACC builds
-- **Pure-Python trial version** — experimental, incomplete PyTorch/TensorFlow implementation of the solver, for educational purposes only
 
 ## Repository structure
 
@@ -35,7 +34,6 @@ Originally developed by Dr. Daniel Richardson at the Center for National Securit
 | [`optimization_scripts/`](./optimization_scripts) | Example adjoint (gradient) and genetic-algorithm optimization workflows |
 | [`utility_scripts/`](./utility_scripts) | Post-processing utilities, including field plotting |
 | [`paraview/`](./paraview) | Geometry-viewing macro for Paraview |
-| [`fdtd_python_trial_versions/`](./fdtd_python_trial_versions) | Incomplete, lightly-tested pure-Python (PyTorch/TensorFlow) version of the solver for educational purposes |
 | [`examples/`](./examples) | Example simulation files, updated periodically (may occasionally lag behind the current version) |
 | [`ROADMAP.md`](./ROADMAP.md) | Planned fixes and features |
 | [`LICENSE.txt`](./LICENSE.txt) | License and third-party acknowledgments |
