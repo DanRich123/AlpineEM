@@ -5606,7 +5606,7 @@ Program fdtd
             ! Construct the PWL command string using an internal write
             command_str = 'alter @'//trim(names_of_spice_ports_currents(i))//'[PWL] = ['
 
-    #ifdef use_kmax_version
+#ifdef use_kmax_version
             !changed for kmax to deal with real and imaginary parts of the wave
             !doesn't really matter which one is odd and even - they just need to come in two pairs
             !additionally, I must be consistent when recombining them in voltage section
@@ -5617,10 +5617,10 @@ Program fdtd
                 !odd i values
                 write(pair_str, '(E15.8, 1x, E15.8)') del_t*counter, real(Spice_Current(i))
             end if
-    #endif
-    #ifndef use_kmax_version
+#endif
+#ifndef use_kmax_version
             write(pair_str, '(E15.8, 1x, E15.8)') del_t*counter, Spice_Current(i)
-    #endif
+#endif
 
             command_str = trim(command_str) // ' ' // trim(pair_str)
             command_str = trim(command_str) // ']'
