@@ -4893,7 +4893,7 @@ Program fdtd
                             +Hz(p_loc(1)-1,jj+p_loc(2)-1,kk+p_loc(3)-1)*gridded_feed_all(i,4,jj,kk)
                         end do
                     end do
-                    current(i,1)=current(i,1)*-1.0
+                    current(i,1)=current(i,1)*(-1.0)
                     
                 case(1)
                     do jj=1, p_loc_d(1)+1
@@ -4921,7 +4921,7 @@ Program fdtd
                             +Hz(p_loc(1)+jj-1,p_loc(2),kk+p_loc(3)-1)*gridded_feed_all(i,4,jj,kk)
                         end do
                     end do
-                    current(i,1)=current(i,1)*-1.0
+                    current(i,1)=current(i,1)*(-1.0)
 
                 case(4)
                     do jj=1, p_loc_d(1)+1
@@ -4931,7 +4931,7 @@ Program fdtd
                             +Hy(p_loc(1)+jj-1,p_loc(2)+kk-1,p_loc(3)-1)*gridded_feed_all(i,4,jj,kk)
                         end do
                     end do
-                    current(i,1)=current(i,1)*-1.0
+                    current(i,1)=current(i,1)*(-1.0)
 
                 case(5)
                     do jj=1, p_loc_d(1)+1
@@ -5532,7 +5532,7 @@ Program fdtd
                             +Hz(p_loc(1)-1,jj+p_loc(2)-1,kk+p_loc(3)-1)*gridded_feed_all_spice(i,4,jj,kk)
                         end do
                     end do
-                    spice_current(i)=spice_current(i)*-1.0
+                    spice_current(i)=spice_current(i)*(-1.0)
                     
                 case(1)
                     do jj=1, p_loc_d(1)+1
@@ -5560,7 +5560,7 @@ Program fdtd
                             +Hz(p_loc(1)+jj-1,p_loc(2),kk+p_loc(3)-1)*gridded_feed_all_spice(i,4,jj,kk)
                         end do
                     end do
-                    spice_current(i)=spice_current(i)*-1.0
+                    spice_current(i)=spice_current(i)*(-1.0)
 
                 case(4)
                     do jj=1, p_loc_d(1)+1
@@ -5570,7 +5570,7 @@ Program fdtd
                             +Hy(p_loc(1)+jj-1,p_loc(2)+kk-1,p_loc(3)-1)*gridded_feed_all_spice(i,4,jj,kk)
                         end do
                     end do
-                    spice_current(i)=spice_current(i)*-1.0
+                    spice_current(i)=spice_current(i)*(-1.0)
 
                 case(5)
                     do jj=1, p_loc_d(1)+1
@@ -8851,7 +8851,7 @@ Program fdtd
                 E_or_V_1D = amp_f2*EXP(-0.5*((t_spread_f2-((time_counter_f2-1.0)*del_t_f2)-1.0/c_f2*position_delay_f2)/spread_f2)**2)
             end if
             if (pulse_type_f2==2) then
-                E_or_V_1D = amp_f2*-1.0*((t_spread_f2-((time_counter_f2-1.0)*del_t_f2)-1.0/c_f2*position_delay_f2)/spread_f2)*EXP(0.5)*&
+                E_or_V_1D = amp_f2*(-1.0)*((t_spread_f2-((time_counter_f2-1.0)*del_t_f2)-1.0/c_f2*position_delay_f2)/spread_f2)*EXP(0.5)*&
                 EXP(-0.5*((t_spread_f2-((time_counter_f2-1.0)*del_t_f2)-1.0/c_f2*position_delay_f2)/spread_f2)**2)
             end if
         end function E_or_V_1D
