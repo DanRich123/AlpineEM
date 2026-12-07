@@ -1,5 +1,6 @@
 #!/bin/bash
 
+# Set the install directory
 export INSTALL_DIR=/home/$USER/fdtd-fortran-ngspice-acc
 
 # Compiler flags: "-Mpreprocess -Duse_spice_version" is needed for conditional compilation, "-acc=gpu" is needed for gpu acceleration, and "-O3" is optional for agressive optimization of the code
