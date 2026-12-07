@@ -1,6 +1,8 @@
 # SLURM Submission Scripts
 
-SLURM batch execution script examples for submitting FDTD solver runs, post-processing pipelines, and parameter sweeps across HPC cluster environments. Also see [`utility_scripts/`](../utility_scripts) for more info on ` parallel_kmax.py` and `post_processor.py`. These will need to be tailored to the user's specific HPC system.
+SLURM batch execution script examples for submitting FDTD solver runs, post-processing pipelines, and parameter sweeps across HPC cluster environments. Also see [`utility_scripts/`](../utility_scripts) for more info on ` parallel_kmax.py` and `post_processor.py`. 
+
+**These will need to be tailored to the user's specific HPC system.** They have been used without issue on CU's Alpine HPC system.
 
 ---
 
