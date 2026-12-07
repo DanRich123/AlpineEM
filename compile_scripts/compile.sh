@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# compiler flags: "-fpp" needed for conditional compilation and "-O3" is optional for agressive optimization of the code
+# Compiler flags: "-fpp" needed for conditional compilation and "-O3" is optional for agressive optimization of the code
 OPT_FLAGS="-O3 -fpp"
 
 # Load modules
