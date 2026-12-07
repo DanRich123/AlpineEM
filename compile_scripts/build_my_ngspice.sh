@@ -1,13 +1,14 @@
 #!/bin/bash
 
+# Set the install directory
 export INSTALL_DIR=/home/$USER/fdtd-fortran-ngspice
 
-# load packages
+# Load modules
 ml purge
 ml intel/2024.2.1
 ml autotools/2.71
 
-# build NGSPICE from source:
+# Build NGSPICE from source:
 mkdir -p $INSTALL_DIR
 cd $INSTALL_DIR
 wget https://github.com/danchitnis/ngspice-sf-mirror/archive/refs/tags/ngspice-44.2.tar.gz
