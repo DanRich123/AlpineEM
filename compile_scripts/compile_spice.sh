@@ -1,5 +1,6 @@
 #!/bin/bash
 
+# Set the install directory
 export INSTALL_DIR=/home/$USER/fdtd-fortran-ngspice
 
 # Compiler flags: "-fpp -Duse_spice_version" is needed for conditional compilation  and "-O3" is optional for agressive optimization of the code
