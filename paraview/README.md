@@ -24,3 +24,4 @@ Pre-processing visualization tools for generating, inspecting, and styling 3-D F
   * `-1`: Lumped Ports
   * `≥ 0`: User-Defined Volume & Sheet Material IDs
 * **ParaView Pipeline Automation:** `fdtd_macro.py` handles dynamic dataset inspection across multi-block structures, creates threshold filters to hide unassigned background grid cells (ID `-6`), and overrides standard transfer functions with discrete categorical annotations.
+* **Macro Max ID:** The macro currently caps the material ID max value at 20 for display. This can be manually changed in the macro or manually from within ParaView after the macro is run/selected, if desired.
