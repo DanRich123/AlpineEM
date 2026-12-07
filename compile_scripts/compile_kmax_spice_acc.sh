@@ -1,10 +1,11 @@
 #!/bin/bash
 
 export INSTALL_DIR=/home/$USER/fdtd-fortran-ngspice-acc
-# if using acc for gpu usage, I use an optional flag in case we want to omit something but that would be for testing purposes
+
+# Compiler flags: "--Mpreprocess -Duse_kmax_version -Duse_spice_version" is needed for conditional compilation, "-acc=gpu" is needed for gpu acceleration, and "-O3" is optional for agressive optimization of the code
 OPT_FLAGS="-O3 -acc=gpu -Mpreprocess -Duse_kmax_version -Duse_spice_version"
 
-# load packages
+# Load modules
 ml purge
 ml cuda
 ml nvhpc_sdk
@@ -15,7 +16,7 @@ ml autotools/2.71
 export PATH=$INSTALL_DIR/ngspice-sf-mirror-ngspice-44.2/local/bin:$PATH
 export LD_LIBRARY_PATH=$INSTALL_DIR/ngspice-sf-mirror-ngspice-44.2/local/lib:$LD_LIBRARY_PATH
 
-# Now compile my own code - move to the correct folder manually before doing so
+# Now compile the code - move to the correct folder manually before doing so
 nvc -I${INSTALL_DIR}/ngspice-sf-mirror-ngspice-44.2/src/include/ngspice -c ngspice_interfaces.c
 nvfortran -c ngspice_interface.F90
 nvfortran -c circuit.F90
