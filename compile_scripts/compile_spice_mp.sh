@@ -1,10 +1,11 @@
 #!/bin/bash
 
 export INSTALL_DIR=/home/$USER/fdtd-fortran-ngspice
-# if using multiple cores to enable openMP, use this flag
+
+# compiler flags: "-fpp -Duse_spice_version" is needed for conditional compilation, "-qopenmp" is needed for OpenMP CPU acceleration,  and "-O3" is optional for agressive optimization of the code
 OPT_FLAGS="-O3 -qopenmp -fpp -Duse_spice_version"
 
-# load packages
+# Load modules
 ml purge
 ml intel/2024.2.1
 ml autotools/2.71
@@ -13,7 +14,7 @@ ml autotools/2.71
 export PATH=$INSTALL_DIR/ngspice-sf-mirror-ngspice-44.2/local/bin:$PATH
 export LD_LIBRARY_PATH=$INSTALL_DIR/ngspice-sf-mirror-ngspice-44.2/local/lib:$LD_LIBRARY_PATH
 
-# Now compile my own code - move to the correct folder manually before doing so
+# Now compile the code - move to the correct folder manually before doing so
 icx -I${INSTALL_DIR}/ngspice-sf-mirror-ngspice-44.2/src/include/ngspice -c ngspice_interfaces.c
 ifx -c ngspice_interface.F90
 ifx -c circuit.F90
