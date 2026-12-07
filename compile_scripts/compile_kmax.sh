@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# compiler flags: "-fpp -Duse_kmax_version" is needed for conditional compilation  and "-O3" is optional for agressive optimization of the code
+# Compiler flags: "-fpp -Duse_kmax_version" is needed for conditional compilation  and "-O3" is optional for agressive optimization of the code
 OPT_FLAGS="-O3 -fpp -Duse_kmax_version"
 
 # Load modules
