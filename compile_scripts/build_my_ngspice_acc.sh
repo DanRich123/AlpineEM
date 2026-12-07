@@ -1,8 +1,9 @@
 #!/bin/bash
 
+# Set the install directory
 export INSTALL_DIR=/home/$USER/fdtd-fortran-ngspice-acc
 
-# Load packages
+# Load modules
 ml purge
 ml gcc/11.2.0
 ml autotools/2.71
