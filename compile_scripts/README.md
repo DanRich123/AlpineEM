@@ -1,6 +1,8 @@
 # FDTD Solver Build & Compilation Scripts
 
-Build utilities and Bash compilation scripts for compiling the FDTD solver across various hardware target architectures (CPU OpenMP, NVIDIA GPU OpenACC) and solver variants (Standard, KMAX periodicity, NGSPICE circuit co-simulation). The specifics might vary for a given user and OS system. For example, loading Autotools was required on CU's Alpine HPC system user nodes but was not required on my personal Linux machine.
+Build utilities and Bash compilation scripts for compiling the FDTD solver across various hardware target architectures (CPU OpenMP, NVIDIA GPU OpenACC) and solver variants (Standard, KMAX periodicity, NGSPICE circuit co-simulation). 
+
+**The specifics might vary for a given user and OS system.** For example, loading Autotools was required on CU's Alpine HPC system user nodes but was not required on my personal Linux machine. See also the technical notes below. The compilation is generally straightforward as there are few dependencies, but different OS and user settings can sometimes make it non-intuitive to compile.
 
 ---
 
@@ -38,4 +40,4 @@ Build utilities and Bash compilation scripts for compiling the FDTD solver acros
   * **Intel Workloads:** Uses `ifx` (Fortran compiler) and `icx` (C compiler for NGSPICE wrapper interface).
   * **NVIDIA GPU Workloads:** Uses `nvfortran` and `nvc` from the NVIDIA HPC SDK (`nvhpc_sdk`) alongside CUDA modules.
 * **SPICE Pre-compilation Dependency:** Any `*_spice*.sh` build requires building the `ngspice` shared library target first using either `build_my_ngspice.sh` (for CPU/MP execution) or `build_my_ngspice_acc.sh` (for GPU ACC execution).
-* **GFortran:** If using GFortran to compile, `-ffree-line-length-none` and `-cpp` are likely needed as flags for compilation. `-cpp` replaces Intel's `-fpp`, while `-ffree-line-length-none` is required for overflow lines by GFortran.
+* **GFortran:** If using GFortran to compile, `-ffree-line-length-none` and `-cpp` are likely needed as flags for compilation. `-cpp` replaces Intel's `-fpp`, while `-ffree-line-length-none` is required for overflow lines by GFortran. Similarly, if using OpenMP, the "-qopenmp" flag is replaced with "-fopenmp".
