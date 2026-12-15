@@ -4,7 +4,7 @@
 
 Originally developed by Dr. Daniel Richardson at the Center for National Security Initiatives (NSI), University of Colorado Boulder. It is updated and maintained by Dr. Richardson as an independent researcher. It is intended for academic and workforce development purposes.
 
-Have questions, feedback, requests, or spotted an issue? Reach out anytime at alpine.em.123@gmail.com.
+Have questions, feedback, requests, or spotted an issue? Reach out anytime at alpine.em.123@gmail.com. This account is monitored for both AlpineEM and AlpineQMS.
 
 > **Status:** Active development. APIs, file formats, and folder structure may still change — see [`ROADMAP.md`](./ROADMAP.md) for the current roadmap.
 
