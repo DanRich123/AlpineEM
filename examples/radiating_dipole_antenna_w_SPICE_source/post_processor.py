@@ -30,7 +30,7 @@ use_IGP_full_clear=False
 S_parameter_output_file_name='S_parameters.csv' # this is also used for aperture area when relevant
 Scattering_output_file_name='Scattering_Far_Field.csv'
 Antenna_gain_output_file_name='Realized_antenna_gain.csv'
-# NOTE, spice port impedance is not known a priori, the post processor defaults to 50 ohms and makes a note in the csv output files that it needs to be modified directly by the user if needed.
+# NOTE, spice port impedance is not known a priori, the post processor defaults to 1 ohm and makes a note in the csv output files that it needs to be modified directly by the user if needed.
 # NOTE, if using spice port excitation, this needs to be uploaded here so that this script knows to use that incident wave instead of the .dat file's zero'd out wave.
 spice_excitation=True
 # if spice_excitation is True specify these two items, otherwise not needed and unused.
