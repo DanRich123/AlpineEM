@@ -32,7 +32,7 @@ Antenna_gain_output_file_name='Realized_antenna_gain_k.csv'
 # 30 becomes more qualitative at wider freq and larger angles
 # 40 is very qualitative at wider freq and larger angles
 dB_rule=20
-# NOTE, spice port impedance is not known a priori, the post processor defaults to 50 ohms and makes a note in the csv output files that it needs to be modified directly by the user if needed.
+# NOTE, spice port impedance is not known a priori, the post processor defaults to 1 ohm and makes a note in the csv output files that it needs to be modified directly by the user if needed.
 # NOTE, if using spice port excitation, this needs to be uploaded here so that this script knows to use that incident wave instead of the .dat file's zero'd out wave.
 spice_excitation=False
 # if spice_excitation is True specify these two items, otherwise not needed and unused.
