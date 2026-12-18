@@ -2,7 +2,7 @@
 
 Build utilities and Bash compilation scripts for compiling the FDTD solver across various hardware target architectures (CPU OpenMP, NVIDIA GPU OpenACC) and solver variants (Standard, KMAX periodicity, NGSPICE circuit co-simulation). 
 
-**The specifics might vary for a given user and OS system.** For example, loading Autotools was required on CU's Alpine HPC system user nodes but was not required on my personal Linux machine. See also the technical notes below. The compilation is generally straightforward as there are few dependencies, but different OS and user settings can sometimes make it non-intuitive to compile.
+**The specifics might vary for a given user and OS system.** For example, loading Autotools was required on CU's Alpine HPC system user nodes but was not required on my personal Linux machine. The compilation is generally straightforward as there are few dependencies, but different OS and user settings can sometimes make it non-intuitive to compile. See also the technical notes below. I found that intel compilers were far superior in performance when compared with GNU compilers, but the technical notes below contain information for using GNU to compile the FDTD code.
 
 ---
 
