@@ -43,7 +43,7 @@ Build utilities and Bash compilation scripts for compiling the FDTD solver acros
   * Any `*_spice*.sh` build requires building the `ngspice` shared library target first using either `build_my_ngspice.sh` (for CPU/MP execution) or `build_my_ngspice_acc.sh` (for GPU ACC execution).
   * I found it necessary to use `gcc` when building NGSPICE when it is to be used with NVIDIA builds of the FDTD code. However, building NGSPICE with intel's compiler (`icx`) works fine with intel compilations of the FDTD code.
 * **GFortran:**
-  * If using `gfortran` instead of intel's `ifx` to compile the FDTD code, `-ffree-line-length-none` and `-cpp` are likely needed as flags for compilation. `-cpp` replaces Intel's `-fpp`, while `-ffree-line-length-none` is required for overflow lines by GFortran.
-  * Similarly, if using OpenMP, the `-qopenmp` flag is replaced with `-fopenmp`.
-  * GFortran can be installed with access to NVIDIA GPUs, in which case the flag `-acc=gpu` (when using NVIDIA compilers for hardware acceleration) can be replaced with `-fopenacc`.
+  * If using `gfortran` instead of intel's `ifx` to compile the FDTD code, `-ffree-line-length-none` and `-cpp` are likely needed as flags for compilation. `-cpp` replaces Intel's `-fpp`, while `-ffree-line-length-none` is required for overflow lines by `gfortran`.
+  * Similarly, if using OpenMP is desired, the `-qopenmp` flag is replaced with `-fopenmp`.
+  * GFortran can be installed with access to NVIDIA GPUs, in which case the flag `-acc=gpu` (when using NVIDIA compilers for GPU acceleration) can be replaced with `-fopenacc`.
   * GFortran has not been tested extensively, but preliminary tests don't show any issues.
