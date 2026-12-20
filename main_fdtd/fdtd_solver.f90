@@ -169,6 +169,10 @@ Program fdtd
     integer :: is_plasma=0 !added for plasmas specifically
     integer :: num_poles=0 !added for J sources in general
     integer :: num_poles_trial=0 !added for setting max poles submitted by the user
+    integer, parameter :: max_material_poles=6
+    integer :: num_drude_poles=0, num_debye_poles=0, debye_slot, pole_index
+    real :: relaxation_time, delta_epsilon(3)
+    real, allocatable :: debye_times(:), debye_strength(:,:,:)
     character(len=7) :: mat_prop_type_char !read in for extra material properties - J sources in general
     character(len=50) :: optional_bulk_geom_filename !this and next 2 added for optional geometry inputs
     character(len=5) :: use_optional_bulk_geom_file
@@ -919,7 +923,10 @@ Program fdtd
         j=1
         if (num_total_materials>0) then
             !max size it could be, will resize below
-            allocate(materials_properties(num_total_materials,15,3)) !6 poles allowed currently
+            allocate(materials_properties(num_total_materials,3+2*max_material_poles,3))
+            allocate(debye_times(num_total_materials*max_material_poles))
+            allocate(debye_strength(num_total_materials,size(debye_times),3))
+            debye_strength=0.0
             materials_properties(:,:,:) = 0 ! initialized to zero for J source purposes
             allocate(sheet_properties(num_total_materials,4,3))
         end if
@@ -935,14 +942,39 @@ Program fdtd
                 if (trim(mat_prop_type_char)=='plasma') then
                     is_plasma=1
                     read(1,*) num_poles_trial
+                    if (num_poles_trial<0 .or. num_poles_trial>max_material_poles) &
+                        error stop 'Invalid Drude pole count'
                     do plasma_counter=1, num_poles_trial
                         read(1,*) materials_properties(i,2*plasma_counter+2,1),materials_properties(i,2*plasma_counter+2,2),materials_properties(i,2*plasma_counter+2,3)
                         read(1,*) materials_properties(i,2*plasma_counter+3,1),materials_properties(i,2*plasma_counter+3,2),materials_properties(i,2*plasma_counter+3,3)
                     end do
                     !keep largest number of poles user submits
-                    if (num_poles_trial>num_poles) then
-                        num_poles=num_poles_trial
-                    end if
+                    num_drude_poles=max(num_drude_poles,num_poles_trial)
+                else if (trim(mat_prop_type_char)=='debye') then
+                    is_plasma=1
+                    if (.not.all(materials_properties(i,2,:)>0.0) .or. &
+                        .not.all(materials_properties(i,3,:)>=0.0)) error stop 'Invalid Debye background material'
+                    read(1,*) num_poles_trial
+                    if (num_poles_trial<1 .or. num_poles_trial>max_material_poles) &
+                        error stop 'Invalid Debye pole count'
+                    do plasma_counter=1,num_poles_trial
+                        read(1,*) delta_epsilon
+                        read(1,*) relaxation_time
+                        if (.not.all(delta_epsilon>=0.0) .or. .not.(relaxation_time>0.0)) &
+                            error stop 'Invalid Debye pole strength or relaxation time'
+
+                        ! Keep different relaxation times in separate slots, even where
+                        ! different materials share an electric edge. Average the
+                        ! strengths, including zeros in neighboring non-Debye cells.
+                        do debye_slot=1,num_debye_poles
+                            if (relaxation_time==debye_times(debye_slot)) exit
+                        end do
+                        if (debye_slot>num_debye_poles) then
+                            num_debye_poles=debye_slot
+                            debye_times(debye_slot)=relaxation_time
+                        end if
+                        debye_strength(i,debye_slot,:)=debye_strength(i,debye_slot,:)+delta_epsilon
+                    end do
                 end if
                 i=i+1
             case ('sheet')
@@ -972,13 +1004,20 @@ Program fdtd
                 j=j+1
             end select
         end do
-        if (num_materials > 0 .and. num_materials < num_total_materials) then
-            allocate(tmp_real(num_materials, 15, 3))
-            tmp_real = materials_properties(1:num_materials, :, :)
+        num_poles=num_drude_poles+num_debye_poles
+        if (num_materials>0) then
+            allocate(tmp_real(num_materials,3+2*num_poles,3))
+            tmp_real=0.0
+            tmp_real(:,1:3+2*num_drude_poles,:)=materials_properties(1:num_materials,1:3+2*num_drude_poles,:)
+            do debye_slot=1,num_debye_poles
+                pole_index=num_drude_poles+debye_slot
+                tmp_real(:,2*pole_index+2,:)=debye_strength(1:num_materials,debye_slot,:)
+            end do
             call move_alloc(tmp_real, materials_properties)
         else if (num_materials == 0 .and. allocated(materials_properties)) then
             deallocate(materials_properties)
         end if
+        if (allocated(debye_strength)) deallocate(debye_strength)
         if (num_sheet_materials < num_total_materials .and. num_sheet_materials>0) then
             allocate(tmp_real(num_sheet_materials, 4, 3))
             tmp_real = sheet_properties(1:num_sheet_materials, :, :)
@@ -2867,30 +2906,45 @@ Program fdtd
 
                     do plasma_counter=1, num_poles
 
-                        J_plasma_ax(plasma_counter,i,j,k)=(1.0-plasma_loss_x(plasma_counter,i,j,k)*del_t/2.0)/&
-                        (1.0+plasma_loss_x(plasma_counter,i,j,k)*del_t/2.0)
+                        if (plasma_counter<=num_drude_poles) then
+                            J_plasma_ax(plasma_counter,i,j,k)=(1.0-plasma_loss_x(plasma_counter,i,j,k)*del_t/2.0)/&
+                            (1.0+plasma_loss_x(plasma_counter,i,j,k)*del_t/2.0)
 
-                        J_plasma_bx(plasma_counter,i,j,k) = &
-                            REAL( (DBLE(plasma_freq_x(plasma_counter,i,j,k))**2 * ep_0 * del_t / 2.0D0) / &
-                            (1.0 + plasma_loss_x(plasma_counter,i,j,k) * del_t / 2.0), 4)
+                            J_plasma_bx(plasma_counter,i,j,k) = &
+                                REAL( (DBLE(plasma_freq_x(plasma_counter,i,j,k))**2 * ep_0 * del_t / 2.0D0) / &
+                                (1.0 + plasma_loss_x(plasma_counter,i,j,k) * del_t / 2.0), 4)
 
-                        J_plasma_ay(plasma_counter,i,j,k)=(1.0-plasma_loss_y(plasma_counter,i,j,k)*del_t/2.0)/&
-                        (1.0+plasma_loss_y(plasma_counter,i,j,k)*del_t/2.0)
+                            J_plasma_ay(plasma_counter,i,j,k)=(1.0-plasma_loss_y(plasma_counter,i,j,k)*del_t/2.0)/&
+                            (1.0+plasma_loss_y(plasma_counter,i,j,k)*del_t/2.0)
 
-                        J_plasma_by(plasma_counter,i,j,k) = &
-                            REAL( (DBLE(plasma_freq_y(plasma_counter,i,j,k))**2 * ep_0 * del_t / 2.0D0) / &
-                            (1.0 + plasma_loss_y(plasma_counter,i,j,k) * del_t / 2.0), 4)
+                            J_plasma_by(plasma_counter,i,j,k) = &
+                                REAL( (DBLE(plasma_freq_y(plasma_counter,i,j,k))**2 * ep_0 * del_t / 2.0D0) / &
+                                (1.0 + plasma_loss_y(plasma_counter,i,j,k) * del_t / 2.0), 4)
 
-                        J_plasma_az(plasma_counter,i,j,k)=(1.0-plasma_loss_z(plasma_counter,i,j,k)*del_t/2.0)/&
-                        (1.0+plasma_loss_z(plasma_counter,i,j,k)*del_t/2.0)
+                            J_plasma_az(plasma_counter,i,j,k)=(1.0-plasma_loss_z(plasma_counter,i,j,k)*del_t/2.0)/&
+                            (1.0+plasma_loss_z(plasma_counter,i,j,k)*del_t/2.0)
 
-                        J_plasma_bz(plasma_counter,i,j,k) = &
-                            REAL( (DBLE(plasma_freq_z(plasma_counter,i,j,k))**2 * ep_0 * del_t / 2.0D0) / &
-                            (1.0 + plasma_loss_z(plasma_counter,i,j,k) * del_t / 2.0), 4)
+                            J_plasma_bz(plasma_counter,i,j,k) = &
+                                REAL( (DBLE(plasma_freq_z(plasma_counter,i,j,k))**2 * ep_0 * del_t / 2.0D0) / &
+                                (1.0 + plasma_loss_z(plasma_counter,i,j,k) * del_t / 2.0), 4)
 
-                        temp_plasma_x=temp_plasma_x+J_plasma_bx(plasma_counter,i,j,k)
-                        temp_plasma_y=temp_plasma_y+J_plasma_by(plasma_counter,i,j,k)
-                        temp_plasma_z=temp_plasma_z+J_plasma_bz(plasma_counter,i,j,k)
+                        else
+                            relaxation_time=debye_times(plasma_counter-num_drude_poles)
+                            ! Trapezoidal update of the Debye polarization. The state
+                            ! is 2*P/dt, so its contribution to Ampere's law is the
+                            ! difference of two half-states. Drude uses their sum.
+                            ! Store Debye's E coefficient with a negative tag.
+                            J_plasma_ax(plasma_counter,i,j,k)=(relaxation_time-del_t/2.0)/(relaxation_time+del_t/2.0)
+                            J_plasma_ay(plasma_counter,i,j,k)=J_plasma_ax(plasma_counter,i,j,k)
+                            J_plasma_az(plasma_counter,i,j,k)=J_plasma_ax(plasma_counter,i,j,k)
+                            J_plasma_bx(plasma_counter,i,j,k)=-ep_0*plasma_freq_x(plasma_counter,i,j,k)/(relaxation_time+del_t/2.0)
+                            J_plasma_by(plasma_counter,i,j,k)=-ep_0*plasma_freq_y(plasma_counter,i,j,k)/(relaxation_time+del_t/2.0)
+                            J_plasma_bz(plasma_counter,i,j,k)=-ep_0*plasma_freq_z(plasma_counter,i,j,k)/(relaxation_time+del_t/2.0)
+                        end if
+
+                        temp_plasma_x=temp_plasma_x+abs(J_plasma_bx(plasma_counter,i,j,k))
+                        temp_plasma_y=temp_plasma_y+abs(J_plasma_by(plasma_counter,i,j,k))
+                        temp_plasma_z=temp_plasma_z+abs(J_plasma_bz(plasma_counter,i,j,k))
 
                     end do
 
@@ -3074,10 +3128,7 @@ Program fdtd
                     if ((counter_z_sheet)>0) then
                         temp_plasma_z=0.0
                         do plasma_counter=1, num_poles
-                            J_plasma_bz(plasma_counter,i,j,k) = &
-                                REAL( (DBLE(plasma_freq_z(plasma_counter,i,j,k))**2 * ep_0 * del_t / 2.0D0) / &
-                                (1.0 + plasma_loss_z(plasma_counter,i,j,k) * del_t / 2.0), 4)
-                            temp_plasma_z=temp_plasma_z+J_plasma_bz(plasma_counter,i,j,k)
+                            temp_plasma_z=temp_plasma_z+abs(J_plasma_bz(plasma_counter,i,j,k))
                         end do
                         !averages for z
                         gaz(i,j,k) = (1.0 - (sheet_sig_average_z+temp_plasma_z)*del_t / (2.0*ep_0*sheet_ep_average_z)) / &
@@ -3088,10 +3139,7 @@ Program fdtd
                     if ((counter_y_sheet)>0) then
                         temp_plasma_y=0.0
                         do plasma_counter=1, num_poles
-                            J_plasma_by(plasma_counter,i,j,k) = &
-                                REAL( (DBLE(plasma_freq_y(plasma_counter,i,j,k))**2 * ep_0 * del_t / 2.0D0) / &
-                                (1.0 + plasma_loss_y(plasma_counter,i,j,k) * del_t / 2.0), 4)
-                            temp_plasma_y=temp_plasma_y+J_plasma_by(plasma_counter,i,j,k)
+                            temp_plasma_y=temp_plasma_y+abs(J_plasma_by(plasma_counter,i,j,k))
                         end do
                         !averages for y
                         gay(i,j,k) = (1.0 - (sheet_sig_average_y+temp_plasma_y)*del_t / (2.0*ep_0*sheet_ep_average_y)) / &
@@ -3102,10 +3150,7 @@ Program fdtd
                     if ((counter_x_sheet)>0) then 
                         temp_plasma_x=0.0
                         do plasma_counter=1, num_poles
-                            J_plasma_bx(plasma_counter,i,j,k) = &
-                                REAL( (DBLE(plasma_freq_x(plasma_counter,i,j,k))**2 * ep_0 * del_t / 2.0D0) / &
-                                (1.0 + plasma_loss_x(plasma_counter,i,j,k) * del_t / 2.0), 4)
-                            temp_plasma_x=temp_plasma_x+J_plasma_bx(plasma_counter,i,j,k)
+                            temp_plasma_x=temp_plasma_x+abs(J_plasma_bx(plasma_counter,i,j,k))
                         end do
                         !averges for x
                         gax(i,j,k) = (1.0 - (sheet_sig_average_x+temp_plasma_x)*del_t / (2.0*ep_0*sheet_ep_average_x)) / &
@@ -3123,7 +3168,8 @@ Program fdtd
     !1. check if plasma was actually even used
     !2. if so, get a bounding for each component of J,E so we don't search the whole space in main fdtd update
     !This is purely for speed purposes.
-    if (ANY(J_plasma_ax>1) .or. ANY(J_plasma_bx>0) .or. ANY(J_plasma_ay>1) .or. ANY(J_plasma_by>0) .or. ANY(J_plasma_az>1) .or. ANY(J_plasma_bz>0)) then
+    if (ANY(J_plasma_ax>1) .or. ANY(J_plasma_bx/=0) .or. ANY(J_plasma_ay>1) .or. &
+        ANY(J_plasma_by/=0) .or. ANY(J_plasma_az>1) .or. ANY(J_plasma_bz/=0)) then
         is_plasma=1
 
         !x fields
@@ -3153,7 +3199,7 @@ Program fdtd
             do j=2, y_size-1
                 do i=1, x_size-1
                     do ii=1, num_poles
-                        if ((J_plasma_ax(ii,i,j,k)>1) .or. (J_plasma_bx(ii,i,j,k)>0)) then
+                        if ((J_plasma_ax(ii,i,j,k)>1) .or. (J_plasma_bx(ii,i,j,k)/=0)) then
                             if (k<plasma_min_xfields_zpos) then
                                 plasma_min_xfields_zpos=k
                             end if
@@ -3185,7 +3231,7 @@ Program fdtd
             do j=1, y_size-1
                 do i=2, x_size-1
                     do ii=1, num_poles
-                        if ((J_plasma_ay(ii,i,j,k)>1) .or. (J_plasma_by(ii,i,j,k)>0)) then
+                        if ((J_plasma_ay(ii,i,j,k)>1) .or. (J_plasma_by(ii,i,j,k)/=0)) then
                             if (k<plasma_min_yfields_zpos) then
                                 plasma_min_yfields_zpos=k
                             end if
@@ -3217,7 +3263,7 @@ Program fdtd
             do j=2, y_size-1
                 do i=2, x_size-1
                     do ii=1, num_poles
-                        if ((J_plasma_az(ii,i,j,k)>1) .or. (J_plasma_bz(ii,i,j,k)>0)) then
+                        if ((J_plasma_az(ii,i,j,k)>1) .or. (J_plasma_bz(ii,i,j,k)/=0)) then
                             if (k<plasma_min_zfields_zpos) then
                                 plasma_min_zfields_zpos=k
                             end if
@@ -5792,12 +5838,14 @@ Program fdtd
                         do i=plasma_min_xfields_xpos, plasma_max_xfields_xpos
                             temp_plasma_x_c=0.0+0.0*imag
                             do plasma_counter=1, num_poles
-                                temp_plasma_x_c=temp_plasma_x_c+(1.0+J_plasma_ax(plasma_counter,i,j,k))*J_source_x(plasma_counter,i,j,k)
+                                temp_plasma_x_c=temp_plasma_x_c+ &
+                                    (sign(1.0,J_plasma_bx(plasma_counter,i,j,k))+J_plasma_ax(plasma_counter,i,j,k))* &
+                                    J_source_x(plasma_counter,i,j,k)
                             end do
                             Ex(i,j,k)=Ex(i,j,k)-gbx(i,j,k)*temp_plasma_x_c/2.0
                             do plasma_counter=1, num_poles
                                 J_source_x(plasma_counter,i,j,k)=J_plasma_ax(plasma_counter,i,j,k)*J_source_x(plasma_counter,i,j,k)+&
-                                J_plasma_bx(plasma_counter,i,j,k)*(Ex(i,j,k)+Ex_oldt(i,j,k))
+                                abs(J_plasma_bx(plasma_counter,i,j,k))*(Ex(i,j,k)+Ex_oldt(i,j,k))
                             end do
                         end do
                     end do
@@ -5813,12 +5861,14 @@ Program fdtd
                         do i=plasma_min_yfields_xpos, plasma_max_yfields_xpos
                             temp_plasma_y_c=0.0+0.0*imag
                             do plasma_counter=1, num_poles
-                                temp_plasma_y_c=temp_plasma_y_c+(1.0+J_plasma_ay(plasma_counter,i,j,k))*J_source_y(plasma_counter,i,j,k)
+                                temp_plasma_y_c=temp_plasma_y_c+ &
+                                    (sign(1.0,J_plasma_by(plasma_counter,i,j,k))+J_plasma_ay(plasma_counter,i,j,k))* &
+                                    J_source_y(plasma_counter,i,j,k)
                             end do
                             Ey(i,j,k)=Ey(i,j,k)-gby(i,j,k)*temp_plasma_y_c/2.0
                             do plasma_counter=1, num_poles
                                 J_source_y(plasma_counter,i,j,k)=J_plasma_ay(plasma_counter,i,j,k)*J_source_y(plasma_counter,i,j,k)+&
-                                J_plasma_by(plasma_counter,i,j,k)*(Ey(i,j,k)+Ey_oldt(i,j,k))
+                                abs(J_plasma_by(plasma_counter,i,j,k))*(Ey(i,j,k)+Ey_oldt(i,j,k))
                             end do
                         end do
                     end do
@@ -5834,12 +5884,14 @@ Program fdtd
                         do i=plasma_min_zfields_xpos, plasma_max_zfields_xpos
                             temp_plasma_z_c=0.0+0.0*imag
                             do plasma_counter=1, num_poles
-                                temp_plasma_z_c=temp_plasma_z_c+(1.0+J_plasma_az(plasma_counter,i,j,k))*J_source_z(plasma_counter,i,j,k)
+                                temp_plasma_z_c=temp_plasma_z_c+ &
+                                    (sign(1.0,J_plasma_bz(plasma_counter,i,j,k))+J_plasma_az(plasma_counter,i,j,k))* &
+                                    J_source_z(plasma_counter,i,j,k)
                             end do
                             Ez(i,j,k)=Ez(i,j,k)-gbz(i,j,k)*temp_plasma_z_c/2.0
                             do plasma_counter=1, num_poles
                                 J_source_z(plasma_counter,i,j,k)=J_plasma_az(plasma_counter,i,j,k)*J_source_z(plasma_counter,i,j,k)+&
-                                J_plasma_bz(plasma_counter,i,j,k)*(Ez(i,j,k)+Ez_oldt(i,j,k))
+                                abs(J_plasma_bz(plasma_counter,i,j,k))*(Ez(i,j,k)+Ez_oldt(i,j,k))
                             end do
                         end do
                     end do
