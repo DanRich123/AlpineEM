@@ -3845,8 +3845,8 @@ Program fdtd
                     Cap(i)=Cap(i)/(ports_spice(i,3,1)*ports_spice(i,3,2)*ports_spice(i,3,3))
                     !now calculate using the formula for a parallel plate
                     Cap(i)=Cap(i)*(ports_spice(i,3,2)*del_y*ports_spice(i,3,3)*del_z)/(ports_spice(i,3,1)*del_x)
-                    !normalize to gap distance to be consistnet with currents
-                    Cap(i)=Cap(i)/ports_spice(i,3,1)
+                    !normalize to gap distance to be consistent with currents - OLD
+                    !Cap(i)=Cap(i)/ports_spice(i,3,1)
 
                 case (1)
                     !sum the permittivities
@@ -3861,8 +3861,8 @@ Program fdtd
                     Cap(i)=Cap(i)/(ports_spice(i,3,1)*ports_spice(i,3,2)*ports_spice(i,3,3))
                     !now calculate using the formula for a parallel plate
                     Cap(i)=Cap(i)*(ports_spice(i,3,1)*del_x*ports_spice(i,3,3)*del_z)/(ports_spice(i,3,2)*del_y)
-                    !normalize to gap distance to be consistnet with currents
-                    Cap(i)=Cap(i)/ports_spice(i,3,2)
+                    !normalize to gap distance to be consistent with currents - OLD
+                    !Cap(i)=Cap(i)/ports_spice(i,3,2)
 
                 case (2)
                     !sum the permittivities
@@ -3877,8 +3877,8 @@ Program fdtd
                     Cap(i)=Cap(i)/(ports_spice(i,3,1)*ports_spice(i,3,2)*ports_spice(i,3,3))
                     !now calculate using the formula for a parallel plate
                     Cap(i)=Cap(i)*(ports_spice(i,3,1)*del_x*ports_spice(i,3,2)*del_y)/(ports_spice(i,3,3)*del_z)
-                    !normalize to gap distance to be consistnet with currents
-                    Cap(i)=Cap(i)/ports_spice(i,3,3)
+                    !normalize to gap distance to be consistent with currents - OLD
+                    !Cap(i)=Cap(i)/ports_spice(i,3,3)
 
                 end select
 
