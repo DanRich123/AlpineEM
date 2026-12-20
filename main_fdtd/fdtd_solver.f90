@@ -3816,8 +3816,7 @@ Program fdtd
         call circuit%init(names=names, netlist=netlist)
         call circuit%setStopTimes(finalTime, circuit%dt)
         !now that it's intialized, we need to update/correct the capacitances for each basic port before starting the time loop
-        !we will perform an average of them and normalize to gap distance like current is
-        !so average ep * (del*del*non_gap_dim*non_gap_dim)/(gap_dim*del)/gap_dim
+        !we will perform an average of the gap permittivity values and then do the formula for a parallel plate C
         do i=1, num_spice_ports
             if (ports_spice(i,5,1)==0) then          
                 !these are the starting and stopping index locations
