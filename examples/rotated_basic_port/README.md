@@ -1,4 +1,4 @@
-# Rotated basic-port regression
+# Rotated basic-port regression (Provided By Dr. Ryan Westafer)
 
 This case uses two free-space PEC strips, each 11 mm long and 2 mm wide, with a 2 mm differential gap. The basic port spans the full strip width. The script rotates the entire geometry, excitation and grid coordinates to give x-, y- and z-directed feeds. It uses 1.0 and 0.5 mm isotropic Yee cells with the same physical geometry and 60 mm air box. The port has three and five transverse electric samples, respectively. No material file or Python packages are required.
 
