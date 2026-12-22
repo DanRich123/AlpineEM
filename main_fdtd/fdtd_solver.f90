@@ -4819,40 +4819,37 @@ Program fdtd
                 select case (int(ports(i,1,1)))
 
                 case (0)
-                    do ii=p_loc(1),p_loc_d(1)
-                        do jj=p_loc(2),p_loc_d(2)
-                            Current(i,1)=Current(i,1)+&
-                            del_y*(Hy(ii,jj,p_loc(3)-1)-Hy(ii,jj,p_loc_d(3)))
-                        end do
-                        do kk=p_loc(3),p_loc_d(3)
-                            Current(i,1)=Current(i,1)+&
-                            del_z*(Hz(ii,p_loc(2),kk)-Hz(ii,p_loc_d(2)-1,kk))
+                    do kk = p_loc(3), p_loc_d(3)
+                        do jj = p_loc(2), p_loc_d(2)
+                            do ii = p_loc(1), p_loc_d(1)
+                                Current(i,1) = Current(i,1) + &
+                                del_z * (Hy(ii,jj,kk-1) - Hy(ii,jj,kk)) - &
+                                del_y * (Hz(ii,jj-1,kk) - Hz(ii,jj,kk))
+                            end do
                         end do
                     end do
                     Current(i,1)=Current(i,1)/real(ports(i,4,1))
 
                 case (1)
-                    do jj=p_loc(2),p_loc_d(2)
-                        do ii=p_loc(1),p_loc_d(1)
-                            Current(i,1)=Current(i,1)+&
-                            del_x*(Hx(ii,jj,p_loc(3))-Hx(ii,jj,p_loc_d(3)-1))
-                        end do
-                        do kk=p_loc(3),p_loc_d(3)
-                            Current(i,1)=Current(i,1)+&
-                            del_z*(Hz(p_loc(1)-1,jj,kk)-Hz(p_loc_d(1),jj,kk))
+                    do kk = p_loc(3), p_loc_d(3)
+                        do jj = p_loc(2), p_loc_d(2)
+                            do ii = p_loc(1), p_loc_d(1)
+                                Current(i,1) = Current(i,1) + &
+                                del_x * (Hz(ii-1,jj,kk) - Hz(ii,jj,kk)) - &
+                                del_z * (Hx(ii,jj,kk-1) - Hx(ii,jj,kk))
+                            end do
                         end do
                     end do
                     Current(i,1)=Current(i,1)/real(ports(i,4,2))
 
                 case (2)
-                    do kk=p_loc(3),p_loc_d(3)
-                        do ii=p_loc(1),p_loc_d(1)
-                            Current(i,1)=Current(i,1)+&
-                            del_x*(Hx(ii,p_loc(2)-1,kk)-Hx(ii,p_loc_d(2),kk))
-                        end do
-                        do jj=p_loc(2),p_loc_d(2)
-                            Current(i,1)=Current(i,1)+&
-                            del_y*(Hy(p_loc(1),jj,kk)-Hy(p_loc_d(1)-1,jj,kk))
+                    do kk = p_loc(3), p_loc_d(3)
+                        do jj = p_loc(2), p_loc_d(2)
+                            do ii = p_loc(1), p_loc_d(1)
+                                Current(i,1) = Current(i,1) + &
+                                del_y * (Hx(ii,jj-1,kk) - Hx(ii,jj,kk)) - &
+                                del_x * (Hy(ii-1,jj,kk) - Hy(ii,jj,kk))
+                            end do
                         end do
                     end do
                     Current(i,1)=Current(i,1)/real(ports(i,4,3))
@@ -5459,38 +5456,37 @@ Program fdtd
                 select case (int(ports_spice(i,1,1)))
 
                 case (0)
-                    do ii=p_loc(1),p_loc_d(1)
-                        do jj=p_loc(2),p_loc_d(2)
-                            Spice_Current(i)=Spice_Current(i)+&
-                            del_y*(Hy(ii,jj,p_loc(3)-1)-Hy(ii,jj,p_loc_d(3)))
-                        end do
-                        do kk=p_loc(3),p_loc_d(3)
-                            Spice_Current(i)=Spice_Current(i)+&
-                            del_z*(Hz(ii,p_loc(2),kk)-Hz(ii,p_loc_d(2)-1,kk))
+                    do kk = p_loc(3), p_loc_d(3)
+                        do jj = p_loc(2), p_loc_d(2)
+                            do ii = p_loc(1), p_loc_d(1)
+                                Spice_Current(i) = Spice_Current(i) + &
+                                del_z * (Hy(ii,jj,kk-1) - Hy(ii,jj,kk)) - &
+                                del_y * (Hz(ii,jj-1,kk) - Hz(ii,jj,kk))                          
+                            end do
                         end do
                     end do
                     Spice_Current(i)=Spice_Current(i)/real(ports_spice(i,3,1))
+                    
                 case (1)
-                    do jj=p_loc(2),p_loc_d(2)
-                        do ii=p_loc(1),p_loc_d(1)
-                            Spice_Current(i)=Spice_Current(i)+&
-                            del_x*(Hx(ii,jj,p_loc(3))-Hx(ii,jj,p_loc_d(3)-1))
-                        end do
-                        do kk=p_loc(3),p_loc_d(3)
-                            Spice_Current(i)=Spice_Current(i)+&
-                            del_z*(Hz(p_loc(1)-1,jj,kk)-Hz(p_loc_d(1),jj,kk))
+                    do kk = p_loc(3), p_loc_d(3)
+                        do jj = p_loc(2), p_loc_d(2)
+                            do ii = p_loc(1), p_loc_d(1)
+                                Spice_Current(i) = Spice_Current(i) + &
+                                del_x * (Hz(ii-1,jj,kk) - Hz(ii,jj,kk)) - &
+                                del_z * (Hx(ii,jj,kk-1) - Hx(ii,jj,kk))
+                            end do
                         end do
                     end do
                     Spice_Current(i)=Spice_Current(i)/real(ports_spice(i,3,2))
+                    
                 case (2)
-                    do kk=p_loc(3),p_loc_d(3)
-                        do ii=p_loc(1),p_loc_d(1)
-                            Spice_Current(i)=Spice_Current(i)+&
-                            del_x*(Hx(ii,p_loc(2)-1,kk)-Hx(ii,p_loc_d(2),kk))
-                        end do
-                        do jj=p_loc(2),p_loc_d(2)
-                            Spice_Current(i)=Spice_Current(i)+&
-                            del_y*(Hy(p_loc(1),jj,kk)-Hy(p_loc_d(1)-1,jj,kk))
+                    do kk = p_loc(3), p_loc_d(3)
+                        do jj = p_loc(2), p_loc_d(2)
+                            do ii = p_loc(1), p_loc_d(1)
+                                Spice_Current(i) = Spice_Current(i) + &
+                                del_y * (Hx(ii,jj-1,kk) - Hx(ii,jj,kk)) - &
+                                del_x * (Hy(ii-1,jj,kk) - Hy(ii,jj,kk))
+                            end do
                         end do
                     end do
                     Spice_Current(i)=Spice_Current(i)/real(ports_spice(i,3,3))
