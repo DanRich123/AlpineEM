@@ -3886,6 +3886,7 @@ Program fdtd
                 command_str = trim(command_str) // trim(pair_str)
                 ! --- Execute the command to update the Capacitance values associated with fdtd
                 call command(trim(command_str) // char(0))
+                write(*,'(A,I0,A,ES16.8)') 'SPICE basic port ',i,' capacitance (F): ',Cap(i)
             end if
         end do
     end if
@@ -4813,7 +4814,8 @@ Program fdtd
                 !reset the current source from fdtd before summing and determining here
                 Current(i,1)=0.0+0.0*imag
 
-                !next will pick version to use based on x,y,z
+                ! Integrate one Ampere contour per longitudinal slice.
+                ! Each contour already spans the transverse footprint. Average only over slices.
                 select case (int(ports(i,1,1)))
 
                 case (0)
@@ -4827,7 +4829,7 @@ Program fdtd
                             del_z*(Hz(ii,p_loc(2),kk)-Hz(ii,p_loc_d(2)-1,kk))
                         end do
                     end do
-                    Current(i,1)=Current(i,1)*real(ports(i,4,2)*ports(i,4,3))/real(ports(i,4,1))
+                    Current(i,1)=Current(i,1)/real(ports(i,4,1))
 
                 case (1)
                     do jj=p_loc(2),p_loc_d(2)
@@ -4840,7 +4842,7 @@ Program fdtd
                             del_z*(Hz(p_loc(1)-1,jj,kk)-Hz(p_loc_d(1),jj,kk))
                         end do
                     end do
-                    Current(i,1)=Current(i,1)*real(ports(i,4,1)*ports(i,4,3))/real(ports(i,4,2))
+                    Current(i,1)=Current(i,1)/real(ports(i,4,2))
 
                 case (2)
                     do kk=p_loc(3),p_loc_d(3)
@@ -4853,7 +4855,7 @@ Program fdtd
                             del_y*(Hy(p_loc(1),jj,kk)-Hy(p_loc_d(1)-1,jj,kk))
                         end do
                     end do
-                    Current(i,1)=Current(i,1)*real(ports(i,4,1)*ports(i,4,2))/real(ports(i,4,3))
+                    Current(i,1)=Current(i,1)/real(ports(i,4,3))
 
                 end select
             end if
@@ -5453,7 +5455,7 @@ Program fdtd
                 p_loc_d(3)=ports_spice(i,3,3)+p_loc(3)-1
                 !reset the current source from fdtd before summing and determining here
                 Spice_Current(i)=0.0+0.0*imag
-                !next will pick version to use based on x,y,z
+                ! Each contour spans the transverse footprint. Average only along the gap.
                 select case (int(ports_spice(i,1,1)))
 
                 case (0)
@@ -5467,7 +5469,7 @@ Program fdtd
                             del_z*(Hz(ii,p_loc(2),kk)-Hz(ii,p_loc_d(2)-1,kk))
                         end do
                     end do
-                    Spice_Current(i)=Spice_Current(i)*real(ports_spice(i,3,2)*ports_spice(i,3,3))/real(ports_spice(i,3,1))     
+                    Spice_Current(i)=Spice_Current(i)/real(ports_spice(i,3,1))
                 case (1)
                     do jj=p_loc(2),p_loc_d(2)
                         do ii=p_loc(1),p_loc_d(1)
@@ -5479,7 +5481,7 @@ Program fdtd
                             del_z*(Hz(p_loc(1)-1,jj,kk)-Hz(p_loc_d(1),jj,kk))
                         end do
                     end do
-                    Spice_Current(i)=Spice_Current(i)*real(ports_spice(i,3,1)*ports_spice(i,3,3))/real(ports_spice(i,3,2))
+                    Spice_Current(i)=Spice_Current(i)/real(ports_spice(i,3,2))
                 case (2)
                     do kk=p_loc(3),p_loc_d(3)
                         do ii=p_loc(1),p_loc_d(1)
@@ -5491,7 +5493,7 @@ Program fdtd
                             del_y*(Hy(p_loc(1),jj,kk)-Hy(p_loc_d(1)-1,jj,kk))
                         end do
                     end do
-                    Spice_Current(i)=Spice_Current(i)*real(ports_spice(i,3,1)*ports_spice(i,3,2))/real(ports_spice(i,3,3))
+                    Spice_Current(i)=Spice_Current(i)/real(ports_spice(i,3,3))
 
                 end select
 
