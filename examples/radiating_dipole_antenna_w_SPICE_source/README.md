@@ -1,4 +1,4 @@
-# Radiating Dipole Antenna W/ SPICE Source (AlpineEM FDTD)
+# Radiating Dipole Antenna W/ SPICE Source (AlpineEM FDTD) - Small correction in progress
 
 This example uses AlpineEM to perform FDTD simulations that calculate the realized gain and reflection coefficient for a radiating dipole-like antenna with a spice source. It builds on the previous example [`radiating_dipole_antenna/`](../radiating_dipole_antenna). It outputs time-domain data for post-processing, along with binary geometry files for the **object** (dipole present) case.
 
