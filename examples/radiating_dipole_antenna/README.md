@@ -1,4 +1,4 @@
-# Radiating Dipole Antenna (AlpineEM FDTD) - Small correction in progress
+# Radiating Dipole Antenna (AlpineEM FDTD)
 
 This example uses AlpineEM to perform FDTD simulations that calculate the realized gain and reflection coefficient for a radiating dipole-like antenna. It outputs time-domain data for post-processing, along with binary geometry files for the **object** (dipole present) case.
 
