@@ -10,7 +10,7 @@ Current examples (in folder order) include:
 - Oblique angle plane wave incidence with periodic boundary conditions - a `kmax` variant required example 
 - A radiating dipole antenna with the basic port type (parallel plate-like gaps) 
 - A radiating dipole antenna with the basic port type (parallel plate-like gaps) that uses a SPICE source instead of a local FDTD generated source
-- An example provided by Dr. Ryan Westafer that examines dipole impedance, shows alternative ways to run the FDTD-SPICE software, and verifies symmetry in dipole orientations w/ and w/out SPICE.
+- An example provided by Dr. Ryan Westafer that examines dipole impedance, shows alternative ways to run the FDTD-SPICE software, and verifies symmetry in dipole orientations w/ and w/out SPICE
 - A 3-port stripline wave guide design that operates in a quasi-TEM mode below around 250 MHz that builds on the non-Foster antenna example
 - Sub-pixel averaging to conform dielectric media: transmission and reflection of a quasi-1D infinite (periodic boundary conditions) dielectric slab of material
 - Time and frequency domain electromagnetic field visualization using 2D cell centered field slices (Python) or full 3D cell centered fields (ParaView)
