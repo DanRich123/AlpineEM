@@ -23,7 +23,7 @@ import numpy as np
 #incident polarization is any angle 0<=pol<360. 90 is -theta E-polarized and 0 is -phi E-polarized.
 
 #if using the kmax version#
-#frequency range that is trustable is chosen based on ky,kz values and the frequency parameter.
+#frequency range that is trustable is chosen based on k values and the frequency parameter.
 #range is roughly 0.241*f+c/(2pi)*sqrt(k1^2+k2^2) up to 1.759*f+c/(2pi)*sqrt(k1^2+k2^2) for -20dB field, -40dB in power.
 #avoid using k values near 2pi/d - where d is the length in meters of the direction of k vector - also true for multiples of 2pi/d.
 #this is because at integer multiples of 2pi/d there is a known numerical resonance behavior at the center of a Brillouin zone that can cause convergence issues.
@@ -204,19 +204,19 @@ f.write('0\n') #number of sheets
 #do these lines for each sheet
 #f.write('x\n') #x,y,z normal to the sheet surface
 #f.write('4\n') #idenfitication number for sheet material
-#f.write('36\n') #sheet location/height in normal direction
+#f.write('36\n') #sheet location/height in normal direction - lower side of this cube
 #f.write('16,5\n') #1,1 is first location, where it starts in other two directions (x,y) or (y,z) or (x,z)
 #f.write('10,3\n') #cells along other two directions (x,y) or (y,z) or (x,z)
 #do these lines for each sheet
 #f.write('z\n') #x,y,z normal to the sheet surface
 #f.write('7\n') #idenfitication number for sheet material
-#f.write('15\n') #sheet location/height in normal direction
+#f.write('15\n') #sheet location/height in normal direction - lower side of this cube
 #f.write('35,15\n') #1,1 is first location, where it starts in other two directions (x,y) or (y,z) or (x,z)
 #f.write('2,3\n') #cells along other two directions (x,y) or (y,z) or (x,z)
 #do these lines for each sheet
 #f.write('z\n') #x,y,z normal to the sheet surface
 #f.write('7\n') #idenfitication number for sheet material
-#f.write('15\n') #sheet location/height in normal direction
+#f.write('15\n') #sheet location/height in normal direction - lower side of this cube
 #f.write('38,15\n') #1,1 is first location, where it starts in other two directions (x,y) or (y,z) or (x,z)
 #f.write('3,3\n') #cells along other two directions (x,y) or (y,z) or (x,z)
 
