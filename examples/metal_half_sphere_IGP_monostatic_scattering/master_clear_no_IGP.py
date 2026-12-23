@@ -205,19 +205,19 @@ f.write('0\n') #number of sheets
 #do these lines for each sheet
 #f.write('x\n') #x,y,z normal to the sheet surface
 #f.write('4\n') #idenfitication number for sheet material
-#f.write('36\n') #sheet location/height in normal direction
+#f.write('36\n') #sheet location/height in normal direction - lower side of this cube
 #f.write('16,5\n') #1,1 is first location, where it starts in other two directions (x,y) or (y,z) or (x,z)
 #f.write('10,3\n') #cells along other two directions (x,y) or (y,z) or (x,z)
 #do these lines for each sheet
 #f.write('z\n') #x,y,z normal to the sheet surface
 #f.write('7\n') #idenfitication number for sheet material
-#f.write('15\n') #sheet location/height in normal direction
+#f.write('15\n') #sheet location/height in normal direction - lower side of this cube
 #f.write('35,15\n') #1,1 is first location, where it starts in other two directions (x,y) or (y,z) or (x,z)
 #f.write('2,3\n') #cells along other two directions (x,y) or (y,z) or (x,z)
 #do these lines for each sheet
 #f.write('z\n') #x,y,z normal to the sheet surface
 #f.write('7\n') #idenfitication number for sheet material
-#f.write('15\n') #sheet location/height in normal direction
+#f.write('15\n') #sheet location/height in normal direction - lower side of this cube
 #f.write('38,15\n') #1,1 is first location, where it starts in other two directions (x,y) or (y,z) or (x,z)
 #f.write('3,3\n') #cells along other two directions (x,y) or (y,z) or (x,z)
 
