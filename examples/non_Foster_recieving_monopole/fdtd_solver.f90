@@ -3816,8 +3816,7 @@ Program fdtd
         call circuit%init(names=names, netlist=netlist)
         call circuit%setStopTimes(finalTime, circuit%dt)
         !now that it's intialized, we need to update/correct the capacitances for each basic port before starting the time loop
-        !we will perform an average of them and normalize to gap distance like current is
-        !so average ep * (del*del*non_gap_dim*non_gap_dim)/(gap_dim*del)/gap_dim
+        !we will perform an average of the gap permittivity values and then do the formula for a parallel plate C
         do i=1, num_spice_ports
             if (ports_spice(i,5,1)==0) then          
                 !these are the starting and stopping index locations
@@ -3845,8 +3844,8 @@ Program fdtd
                     Cap(i)=Cap(i)/(ports_spice(i,3,1)*ports_spice(i,3,2)*ports_spice(i,3,3))
                     !now calculate using the formula for a parallel plate
                     Cap(i)=Cap(i)*(ports_spice(i,3,2)*del_y*ports_spice(i,3,3)*del_z)/(ports_spice(i,3,1)*del_x)
-                    !normalize to gap distance to be consistnet with currents
-                    Cap(i)=Cap(i)/ports_spice(i,3,1)
+                    !normalize to gap distance to be consistent with currents - OLD
+                    !Cap(i)=Cap(i)/ports_spice(i,3,1)
 
                 case (1)
                     !sum the permittivities
@@ -3861,8 +3860,8 @@ Program fdtd
                     Cap(i)=Cap(i)/(ports_spice(i,3,1)*ports_spice(i,3,2)*ports_spice(i,3,3))
                     !now calculate using the formula for a parallel plate
                     Cap(i)=Cap(i)*(ports_spice(i,3,1)*del_x*ports_spice(i,3,3)*del_z)/(ports_spice(i,3,2)*del_y)
-                    !normalize to gap distance to be consistnet with currents
-                    Cap(i)=Cap(i)/ports_spice(i,3,2)
+                    !normalize to gap distance to be consistent with currents - OLD
+                    !Cap(i)=Cap(i)/ports_spice(i,3,2)
 
                 case (2)
                     !sum the permittivities
@@ -3877,8 +3876,8 @@ Program fdtd
                     Cap(i)=Cap(i)/(ports_spice(i,3,1)*ports_spice(i,3,2)*ports_spice(i,3,3))
                     !now calculate using the formula for a parallel plate
                     Cap(i)=Cap(i)*(ports_spice(i,3,1)*del_x*ports_spice(i,3,2)*del_y)/(ports_spice(i,3,3)*del_z)
-                    !normalize to gap distance to be consistnet with currents
-                    Cap(i)=Cap(i)/ports_spice(i,3,3)
+                    !normalize to gap distance to be consistent with currents - OLD
+                    !Cap(i)=Cap(i)/ports_spice(i,3,3)
 
                 end select
 
@@ -3887,6 +3886,7 @@ Program fdtd
                 command_str = trim(command_str) // trim(pair_str)
                 ! --- Execute the command to update the Capacitance values associated with fdtd
                 call command(trim(command_str) // char(0))
+                write(*,'(A,I0,A,ES16.8)') 'SPICE basic port ',i,' capacitance (F): ',Cap(i)
             end if
         end do
     end if
@@ -4814,47 +4814,45 @@ Program fdtd
                 !reset the current source from fdtd before summing and determining here
                 Current(i,1)=0.0+0.0*imag
 
-                !next will pick version to use based on x,y,z
+                ! Integrate one Ampere contour per longitudinal slice.
+                ! Each contour already spans the transverse footprint. Average only over slices.
                 select case (int(ports(i,1,1)))
 
                 case (0)
-                    do ii=p_loc(1),p_loc_d(1)
-                        do jj=p_loc(2),p_loc_d(2)
-                            Current(i,1)=Current(i,1)+&
-                            del_y*(Hy(ii,jj,p_loc(3)-1)-Hy(ii,jj,p_loc_d(3)))
-                        end do
-                        do kk=p_loc(3),p_loc_d(3)
-                            Current(i,1)=Current(i,1)+&
-                            del_z*(Hz(ii,p_loc(2),kk)-Hz(ii,p_loc_d(2)-1,kk))
+                    do kk = p_loc(3), p_loc_d(3)
+                        do jj = p_loc(2), p_loc_d(2)
+                            do ii = p_loc(1), p_loc_d(1)
+                                Current(i,1) = Current(i,1) + &
+                                del_z * (Hy(ii,jj,kk-1) - Hy(ii,jj,kk)) - &
+                                del_y * (Hz(ii,jj-1,kk) - Hz(ii,jj,kk))
+                            end do
                         end do
                     end do
-                    Current(i,1)=Current(i,1)*real(ports(i,4,2)*ports(i,4,3))/real(ports(i,4,1))
+                    Current(i,1)=Current(i,1)/real(ports(i,4,1))
 
                 case (1)
-                    do jj=p_loc(2),p_loc_d(2)
-                        do ii=p_loc(1),p_loc_d(1)
-                            Current(i,1)=Current(i,1)+&
-                            del_x*(Hx(ii,jj,p_loc(3))-Hx(ii,jj,p_loc_d(3)-1))
-                        end do
-                        do kk=p_loc(3),p_loc_d(3)
-                            Current(i,1)=Current(i,1)+&
-                            del_z*(Hz(p_loc(1)-1,jj,kk)-Hz(p_loc_d(1),jj,kk))
+                    do kk = p_loc(3), p_loc_d(3)
+                        do jj = p_loc(2), p_loc_d(2)
+                            do ii = p_loc(1), p_loc_d(1)
+                                Current(i,1) = Current(i,1) + &
+                                del_x * (Hz(ii-1,jj,kk) - Hz(ii,jj,kk)) - &
+                                del_z * (Hx(ii,jj,kk-1) - Hx(ii,jj,kk))
+                            end do
                         end do
                     end do
-                    Current(i,1)=Current(i,1)*real(ports(i,4,1)*ports(i,4,3))/real(ports(i,4,2))
+                    Current(i,1)=Current(i,1)/real(ports(i,4,2))
 
                 case (2)
-                    do kk=p_loc(3),p_loc_d(3)
-                        do ii=p_loc(1),p_loc_d(1)
-                            Current(i,1)=Current(i,1)+&
-                            del_x*(Hx(ii,p_loc(2)-1,kk)-Hx(ii,p_loc_d(2),kk))
-                        end do
-                        do jj=p_loc(2),p_loc_d(2)
-                            Current(i,1)=Current(i,1)+&
-                            del_y*(Hy(p_loc(1),jj,kk)-Hy(p_loc_d(1)-1,jj,kk))
+                    do kk = p_loc(3), p_loc_d(3)
+                        do jj = p_loc(2), p_loc_d(2)
+                            do ii = p_loc(1), p_loc_d(1)
+                                Current(i,1) = Current(i,1) + &
+                                del_y * (Hx(ii,jj-1,kk) - Hx(ii,jj,kk)) - &
+                                del_x * (Hy(ii-1,jj,kk) - Hy(ii,jj,kk))
+                            end do
                         end do
                     end do
-                    Current(i,1)=Current(i,1)*real(ports(i,4,1)*ports(i,4,2))/real(ports(i,4,3))
+                    Current(i,1)=Current(i,1)/real(ports(i,4,3))
 
                 end select
             end if
@@ -5454,45 +5452,44 @@ Program fdtd
                 p_loc_d(3)=ports_spice(i,3,3)+p_loc(3)-1
                 !reset the current source from fdtd before summing and determining here
                 Spice_Current(i)=0.0+0.0*imag
-                !next will pick version to use based on x,y,z
+                ! Each contour spans the transverse footprint. Average only along the gap.
                 select case (int(ports_spice(i,1,1)))
 
                 case (0)
-                    do ii=p_loc(1),p_loc_d(1)
-                        do jj=p_loc(2),p_loc_d(2)
-                            Spice_Current(i)=Spice_Current(i)+&
-                            del_y*(Hy(ii,jj,p_loc(3)-1)-Hy(ii,jj,p_loc_d(3)))
-                        end do
-                        do kk=p_loc(3),p_loc_d(3)
-                            Spice_Current(i)=Spice_Current(i)+&
-                            del_z*(Hz(ii,p_loc(2),kk)-Hz(ii,p_loc_d(2)-1,kk))
+                    do kk = p_loc(3), p_loc_d(3)
+                        do jj = p_loc(2), p_loc_d(2)
+                            do ii = p_loc(1), p_loc_d(1)
+                                Spice_Current(i) = Spice_Current(i) + &
+                                del_z * (Hy(ii,jj,kk-1) - Hy(ii,jj,kk)) - &
+                                del_y * (Hz(ii,jj-1,kk) - Hz(ii,jj,kk))                          
+                            end do
                         end do
                     end do
-                    Spice_Current(i)=Spice_Current(i)*real(ports_spice(i,3,2)*ports_spice(i,3,3))/real(ports_spice(i,3,1))     
+                    Spice_Current(i)=Spice_Current(i)/real(ports_spice(i,3,1))
+                    
                 case (1)
-                    do jj=p_loc(2),p_loc_d(2)
-                        do ii=p_loc(1),p_loc_d(1)
-                            Spice_Current(i)=Spice_Current(i)+&
-                            del_x*(Hx(ii,jj,p_loc(3))-Hx(ii,jj,p_loc_d(3)-1))
-                        end do
-                        do kk=p_loc(3),p_loc_d(3)
-                            Spice_Current(i)=Spice_Current(i)+&
-                            del_z*(Hz(p_loc(1)-1,jj,kk)-Hz(p_loc_d(1),jj,kk))
+                    do kk = p_loc(3), p_loc_d(3)
+                        do jj = p_loc(2), p_loc_d(2)
+                            do ii = p_loc(1), p_loc_d(1)
+                                Spice_Current(i) = Spice_Current(i) + &
+                                del_x * (Hz(ii-1,jj,kk) - Hz(ii,jj,kk)) - &
+                                del_z * (Hx(ii,jj,kk-1) - Hx(ii,jj,kk))
+                            end do
                         end do
                     end do
-                    Spice_Current(i)=Spice_Current(i)*real(ports_spice(i,3,1)*ports_spice(i,3,3))/real(ports_spice(i,3,2))
+                    Spice_Current(i)=Spice_Current(i)/real(ports_spice(i,3,2))
+                    
                 case (2)
-                    do kk=p_loc(3),p_loc_d(3)
-                        do ii=p_loc(1),p_loc_d(1)
-                            Spice_Current(i)=Spice_Current(i)+&
-                            del_x*(Hx(ii,p_loc(2)-1,kk)-Hx(ii,p_loc_d(2),kk))
-                        end do
-                        do jj=p_loc(2),p_loc_d(2)
-                            Spice_Current(i)=Spice_Current(i)+&
-                            del_y*(Hy(p_loc(1),jj,kk)-Hy(p_loc_d(1)-1,jj,kk))
+                    do kk = p_loc(3), p_loc_d(3)
+                        do jj = p_loc(2), p_loc_d(2)
+                            do ii = p_loc(1), p_loc_d(1)
+                                Spice_Current(i) = Spice_Current(i) + &
+                                del_y * (Hx(ii,jj-1,kk) - Hx(ii,jj,kk)) - &
+                                del_x * (Hy(ii-1,jj,kk) - Hy(ii,jj,kk))
+                            end do
                         end do
                     end do
-                    Spice_Current(i)=Spice_Current(i)*real(ports_spice(i,3,1)*ports_spice(i,3,2))/real(ports_spice(i,3,3))
+                    Spice_Current(i)=Spice_Current(i)/real(ports_spice(i,3,3))
 
                 end select
 
